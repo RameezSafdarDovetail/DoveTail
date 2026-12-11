@@ -13,6 +13,7 @@ import { VerifyAccountPage } from "../pages/auth/VerifyAccountPage";
 import { ClosedCasesPage } from "../pages/dashboard/ClosedCasesPage";
 import { ForgotPasswordPage } from "../pages/auth/ForgotPasswordPage";
 import { UpdatePasswordPage } from "../pages/auth/UpdatePasswordPage";
+import { VerifyResetCodePage } from "../pages/auth/VerifyResetCodePage";
 
 export function AppRoutes() {
   return (
@@ -22,6 +23,7 @@ export function AppRoutes() {
         <Route path={paths.register} element={<CreateAccountPage />} />
         <Route path={paths.verify} element={<VerifyAccountPage />} />
         <Route path={paths.forgotPassword} element={<ForgotPasswordPage />} />
+        <Route path={paths.verifyResetCode} element={<VerifyResetCodePage />} />
         <Route path={paths.updatePassword} element={<UpdatePasswordPage />} />
       </Route>
 

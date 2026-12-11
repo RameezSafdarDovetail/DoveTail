@@ -7,7 +7,8 @@ import { ui } from "../../libs/ui";
 import { cn } from "../../libs/utils";
 import { paths } from "../../routes/paths";
 import { useState, type FormEvent } from "react";
-import { checkEmailExists } from "../../apis/auth";
+import { requestPasswordReset } from "../../apis/auth";
+import { getFriendlyApiErrorMessage } from "../../apis";
 import { Link, useNavigate } from "react-router-dom";
 import { Button } from "../../components/buttons/Button";
 import { AuthLayout } from "../../components/layout/AuthLayout";
@@ -41,18 +42,23 @@ export function ForgotPasswordPage() {
     setError("");
     setSubmitting(true);
     try {
-      const result = await checkEmailExists({ Email: trimmed });
+      const result = await requestPasswordReset({ Email: trimmed });
       if (!result.Exists) {
-        setError("No account found for this email. Please contact support.");
+        setError(result.Message || "Email doesn't exist.");
         return;
       }
 
-      navigate(paths.updatePassword, {
+      navigate(paths.verifyResetCode, {
         replace: true,
         state: { email: trimmed },
       });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed to verify email");
+      setError(
+        getFriendlyApiErrorMessage(
+          err,
+          "Something went wrong. Please try again."
+        )
+      );
     } finally {
       setSubmitting(false);
     }
@@ -80,8 +86,8 @@ export function ForgotPasswordPage() {
 
         <div className={ui.formBody}>
           <p className="mb-4 text-[13.5px] leading-normal text-text-2">
-            Enter the email associated with your account and we&apos;ll take you
-            to reset your password.
+            Enter the email associated with your account. We&apos;ll send a
+            6-digit verification code so you can reset your password.
           </p>
 
           <FormField>
@@ -121,7 +127,7 @@ export function ForgotPasswordPage() {
               submitting && "cursor-not-allowed opacity-60"
             )}
           >
-            {submitting ? "Checking…" : "Submit"}
+            {submitting ? "Sending code…" : "Send verification code"}
           </Button>
         </div>
 
@@ -131,7 +137,7 @@ export function ForgotPasswordPage() {
             to={paths.login}
             className="font-semibold text-accent no-underline hover:underline"
           >
-            Back to Login
+            Login
           </Link>
         </div>
       </form>

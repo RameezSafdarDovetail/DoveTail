@@ -6,9 +6,13 @@ import type {
   LoginContactResponse,
   RegisterContactPayload,
   RegisterContactResponse,
+  RequestPasswordResetPayload,
+  RequestPasswordResetResponse,
   ResetPasswordPayload,
   ResetPasswordResponse,
   VerifyAccessCodePayload,
+  VerifyResetCodePayload,
+  VerifyResetCodeResponse,
 } from "./auth.types";
 
 export async function checkEmailExists(payload: CheckEmailExistsPayload) {
@@ -27,6 +31,22 @@ export async function loginContact(payload: LoginContactPayload) {
 
 export async function registerContact(payload: RegisterContactPayload) {
   return apiRequest<RegisterContactResponse>("RegisterContact", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function requestPasswordReset(
+  payload: RequestPasswordResetPayload
+) {
+  return apiRequest<RequestPasswordResetResponse>("RequestPasswordReset", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function verifyResetCode(payload: VerifyResetCodePayload) {
+  return apiRequest<VerifyResetCodeResponse>("VerifyResetCode", {
     method: "POST",
     body: JSON.stringify(payload),
   });

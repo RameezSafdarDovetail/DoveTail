@@ -7,6 +7,7 @@ import { ui } from "../../libs/ui";
 import { cn } from "../../libs/utils";
 import { paths } from "../../routes/paths";
 import { resetPassword } from "../../apis/auth";
+import { getFriendlyApiErrorMessage } from "../../apis";
 import { Button } from "../../components/buttons/Button";
 import { useEffect, useState, type FormEvent } from "react";
 import { AuthLayout } from "../../components/layout/AuthLayout";
@@ -18,6 +19,7 @@ export function UpdatePasswordPage() {
   const location = useLocation();
   const email =
     typeof location.state?.email === "string" ? location.state.email : "";
+  const resetVerified = location.state?.resetVerified === true;
   const [password, setPassword] = useState("");
   const [retypePassword, setRetypePassword] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -28,10 +30,10 @@ export function UpdatePasswordPage() {
   });
 
   useEffect(() => {
-    if (!email) {
+    if (!email || !resetVerified) {
       navigate(paths.forgotPassword, { replace: true });
     }
-  }, [email, navigate]);
+  }, [email, resetVerified, navigate]);
 
   function validate() {
     const next = { password: "", retypePassword: "" };
@@ -67,7 +69,10 @@ export function UpdatePasswordPage() {
       navigate(paths.login, { replace: true });
     } catch (error) {
       setStatus(
-        error instanceof Error ? error.message : "Failed to update password"
+        getFriendlyApiErrorMessage(
+          error,
+          "Couldn’t update password. Please try again."
+        )
       );
     } finally {
       setSubmitting(false);
@@ -96,7 +101,8 @@ export function UpdatePasswordPage() {
 
         <div className={ui.formBody}>
           <p className="mb-4 text-[13.5px] leading-normal text-text-2">
-            Choose a new password for your Client Portal account.
+            Code verified. Choose a new password for{" "}
+            <span className="font-semibold text-text-1">{email}</span>.
           </p>
 
           <div className="flex flex-col gap-3.5">

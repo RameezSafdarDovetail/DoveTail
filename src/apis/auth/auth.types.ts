@@ -46,3 +46,22 @@ export interface VerifyAccessCodePayload {
   email: string;
   code: string;
 }
+
+export interface RequestPasswordResetPayload {
+  Email: string;
+}
+
+export interface RequestPasswordResetResponse {
+  Exists: boolean;
+  Message?: string;
+}
+
+export interface VerifyResetCodePayload {
+  Email: string;
+  Code: string;
+}
+
+export interface VerifyResetCodeResponse {
+  Valid: boolean;
+  Message?: string;
+}

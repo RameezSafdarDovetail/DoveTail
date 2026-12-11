@@ -10,7 +10,11 @@ import { useAuth } from "../../hooks/useAuth";
 import { loginContact } from "../../apis/auth";
 import { useState, type FormEvent } from "react";
 import { Button } from "../../components/buttons/Button";
-import { ApiError, readApiStatusBody } from "../../apis";
+import {
+  ApiError,
+  getFriendlyApiErrorMessage,
+  readApiStatusBody,
+} from "../../apis";
 import { AuthLayout } from "../../components/layout/AuthLayout";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { PasswordField } from "../../components/form/PasswordField";
@@ -90,7 +94,12 @@ export function LoginPage() {
           return;
         }
       }
-      setStatus(error instanceof Error ? error.message : "Failed to sign in");
+      setStatus(
+        getFriendlyApiErrorMessage(
+          error,
+          "Unable to sign in. Please check your details and try again."
+        )
+      );
     } finally {
       setSubmitting(false);
     }

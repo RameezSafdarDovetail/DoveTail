@@ -74,6 +74,66 @@ export function readApiStatusBody(body: string): {
   }
 }
 
+function isTechnicalErrorText(value: string) {
+  const trimmed = value.trim();
+  if (!trimmed) return true;
+  if (trimmed.startsWith("{") || trimmed.startsWith("[")) return true;
+  const lower = trimmed.toLowerCase();
+  return (
+    lower.includes("internal server error") ||
+    lower.includes("activityid") ||
+    lower.includes("statuscode") ||
+    lower.includes("api request failed")
+  );
+}
+
+/** User-facing API error text. Never returns raw JSON or gateway dumps. */
+export function getFriendlyApiErrorMessage(
+  error: unknown,
+  fallback: string
+): string {
+  if (error instanceof ApiError) {
+    const statusBody = readApiStatusBody(error.body);
+    if (statusBody?.Message && !isTechnicalErrorText(statusBody.Message)) {
+      return statusBody.Message.trim();
+    }
+
+    try {
+      const parsed = JSON.parse(error.body) as {
+        message?: unknown;
+        Message?: unknown;
+      };
+      const candidate =
+        typeof parsed.Message === "string"
+          ? parsed.Message
+          : typeof parsed.message === "string"
+            ? parsed.message
+            : "";
+      if (candidate && !isTechnicalErrorText(candidate)) {
+        return candidate.trim();
+      }
+    } catch {
+      // plain-text body below
+    }
+
+    const plain = error.body?.trim() ?? "";
+    if (plain && !isTechnicalErrorText(plain)) {
+      return plain;
+    }
+
+    return fallback;
+  }
+
+  if (error instanceof Error) {
+    const message = error.message.trim();
+    if (message && !isTechnicalErrorText(message)) {
+      return message;
+    }
+  }
+
+  return fallback;
+}
+
 async function parseApiResponse<T>(response: Response): Promise<T> {
   const text = await response.text();
 

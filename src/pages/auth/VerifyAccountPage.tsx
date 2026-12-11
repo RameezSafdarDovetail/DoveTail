@@ -9,13 +9,17 @@ import {
   useNavigate,
   useSearchParams,
 } from "react-router-dom";
+import {
+  ApiError,
+  readApiStatusBody,
+  getFriendlyApiErrorMessage,
+} from "../../apis";
 import { ui } from "../../libs/ui";
 import { cn } from "../../libs/utils";
 import { paths } from "../../routes/paths";
+import { useState, type FormEvent } from "react";
 import { verifyAccessCode } from "../../apis/auth";
 import { Button } from "../../components/buttons/Button";
-import { ApiError, readApiStatusBody } from "../../apis";
-import { useState, type FormEvent } from "react";
 import { AuthLayout } from "../../components/layout/AuthLayout";
 
 function isValidEmail(value: string) {
@@ -97,11 +101,16 @@ export function VerifyAccountPage() {
         (error.status === 400 || error.status === 429)
       ) {
         const body = readApiStatusBody(error.body);
-        setStatus(body?.Message || "Unable to verify the access code.");
+        setStatus(
+          getFriendlyApiErrorMessage(
+            error,
+            body?.Message || "Unable to verify the access code."
+          )
+        );
         return;
       }
       setStatus(
-        error instanceof Error ? error.message : "Failed to verify access code"
+        getFriendlyApiErrorMessage(error, "Unable to verify the access code.")
       );
     } finally {
       setSubmitting(false);

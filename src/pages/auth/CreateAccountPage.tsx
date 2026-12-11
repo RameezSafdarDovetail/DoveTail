@@ -13,6 +13,7 @@ import { Button } from "../../components/buttons/Button";
 import { Modal } from "../../components/popups/Modal";
 import { AuthLayout } from "../../components/layout/AuthLayout";
 import { checkEmailExists, registerContact } from "../../apis/auth";
+import { getFriendlyApiErrorMessage } from "../../apis";
 import { PasswordField } from "../../components/form/PasswordField";
 
 function isValidEmail(value: string) {
@@ -108,7 +109,10 @@ export function CreateAccountPage() {
       setSignedUp(true);
     } catch (error) {
       setStatus(
-        error instanceof Error ? error.message : "Failed to create account"
+        getFriendlyApiErrorMessage(
+          error,
+          "Couldn’t create account. Please try again."
+        )
       );
     } finally {
       setSubmitting(false);
