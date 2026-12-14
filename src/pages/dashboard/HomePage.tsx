@@ -11,8 +11,9 @@ import {
   // buildDashboardStats,
 } from "../../apis/cases";
 import { cn } from "../../libs/utils";
-import { useMemo, useState } from "react";
+import { validateToken } from "../../apis/auth";
 import { useAuth } from "../../hooks/useAuth";
+import { useEffect, useMemo, useState } from "react";
 import { tableCols, ui } from "../../libs/ui";
 import { useModal } from "../../hooks/useModal";
 import { useQuery } from "@tanstack/react-query";
@@ -34,19 +35,47 @@ type CasePriority = "p1" | "p2" | "p3";
 const PAGE_SIZE = 1000;
 
 export function HomePage() {
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
   const contactId = user?.ContactId ?? "";
   const { openCaseComments, openCaseDetail } = useModal();
   const [priority, setPriority] = useState<CasePriority | "all">("all");
   const [page, setPage] = useState(1);
+  const [tokenChecked, setTokenChecked] = useState(false);
   const [escalateCase, setEscalateCase] = useState<ActiveCase | null>(null);
   const [escalateDetailsCase, setEscalateDetailsCase] =
     useState<ActiveCase | null>(null);
 
+  useEffect(() => {
+    let cancelled = false;
+    const token = user?.Token;
+
+    if (!token) {
+      logout();
+      return;
+    }
+
+    validateToken({ token })
+      .then((result) => {
+        if (cancelled) return;
+        if (result?.IsValid === true) {
+          setTokenChecked(true);
+          return;
+        }
+        logout();
+      })
+      .catch(() => {
+        if (!cancelled) logout();
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [logout, user?.Token]);
+
   const { data, isLoading, isError, error } = useQuery({
     queryKey: ["active-cases", contactId, page, PAGE_SIZE],
     queryFn: () => getActiveCases(contactId, page, PAGE_SIZE),
-    enabled: Boolean(contactId),
+    enabled: Boolean(contactId) && tokenChecked,
   });
 
   const missingContactId = !contactId;
@@ -81,6 +110,8 @@ export function HomePage() {
   const canGoPrevious = currentPage > 1 && !loading;
   const canGoNext =
     !loading && hasMore && (totalPages === 0 || currentPage < totalPages);
+
+  if (!tokenChecked) return null;
 
   return (
     <div className={ui.view}>

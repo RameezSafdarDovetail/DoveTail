@@ -65,3 +65,11 @@ export interface VerifyResetCodeResponse {
   Valid: boolean;
   Message?: string;
 }
+
+export interface ValidateTokenPayload {
+  token: string;
+}
+
+export interface ValidateTokenResponse {
+  IsValid: boolean;
+}

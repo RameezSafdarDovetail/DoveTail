@@ -11,6 +11,8 @@ import type {
   ResetPasswordPayload,
   ResetPasswordResponse,
   VerifyAccessCodePayload,
+  ValidateTokenPayload,
+  ValidateTokenResponse,
   VerifyResetCodePayload,
   VerifyResetCodeResponse,
 } from "./auth.types";
@@ -61,6 +63,13 @@ export async function resetPassword(payload: ResetPasswordPayload) {
 
 export async function verifyAccessCode(payload: VerifyAccessCodePayload) {
   return apiRequest<unknown>("VerifyAccessCode", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function validateToken(payload: ValidateTokenPayload) {
+  return apiRequest<ValidateTokenResponse>("ValidateToken", {
     method: "POST",
     body: JSON.stringify(payload),
   });
